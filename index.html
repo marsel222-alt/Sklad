@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Склад · Бамбук</title>
+<style>
+:root {
+  --bg: #F5F6F8;
+  --surface: #FFFFFF;
+  --border: #DDE1E7;
+  --border-strong: #B0B8C4;
+  --text: #0F1923;
+  --text-mid: #4A5568;
+  --text-muted: #8A95A3;
+  --accent: #1A6B3C;
+  --accent-light: #E4F2EB;
+  --accent-hover: #145530;
+  --red: #C0392B;
+  --red-light: #FDECEA;
+  --orange: #D46A00;
+  --orange-light: #FEF3E2;
+  --blue: #1A4FA0;
+  --blue-light: #EBF0FB;
+  --luver-bg: #F0F5FF;
+  --luver-border: #B8CCEE;
+  --divider: #E8EBF0;
+  --shadow-sm: 0 1px 3px rgba(15,25,35,0.08);
+  --shadow: 0 2px 8px rgba(15,25,35,0.10);
+  --r: 7px;
+  --r-sm: 4px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;min-height:100vh;}
+
+/* ── NAV ── */
+nav{background:var(--surface);border-bottom:2px solid var(--accent);padding:0 20px;display:flex;align-items:stretch;gap:0;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:200;}
+.nav-brand{font-size:15px;font-weight:800;color:var(--text);padding:14px 20px 14px 0;border-right:1px solid var(--border);margin-right:4px;letter-spacing:-0.3px;white-space:nowrap;}
+.nav-tab{padding:0 16px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;font-family:inherit;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.nav-right{margin-left:auto;display:flex;gap:8px;align-items:center;padding:8px 0;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:all .13s;white-space:nowrap;font-family:inherit;line-height:1;}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-primary:hover{background:var(--accent-hover);}
+.btn-outline{background:var(--surface);color:var(--text);border-color:var(--border);}
+.btn-outline:hover{border-color:var(--border-strong);background:var(--bg);}
+.btn-ghost{background:none;border-color:transparent;color:var(--text-muted);}
+.btn-ghost:hover{background:var(--bg);color:var(--text);}
+
+/* ── PAGES ── */
+.page{display:none;padding:20px;max-width:1500px;margin:0 auto;}
+.page.active{display:block;}
+
+/* ── STATS BAR ── */
+.stats-bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.stat{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:11px 16px;box-shadow:var(--shadow-sm);min-width:130px;}
+.stat-label{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.stat-value{font-size:26px;font-weight:900;color:var(--text);line-height:1.1;margin-top:2px;}
+.stat-sub{font-size:10px;color:var(--text-muted);margin-top:1px;}
+.stat.accent .stat-value{color:var(--accent);}
+.stat.blue .stat-value{color:var(--blue);}
+
+/* ── SECTION ── */
+.section{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);margin-bottom:14px;overflow:hidden;}
+.section-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-bottom:1.5px solid var(--border);cursor:pointer;user-select:none;}
+.section-head:hover{background:#ECEEF2;}
+.sec-title{font-size:13px;font-weight:800;color:var(--text);flex:1;}
+.sec-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--accent-light);color:var(--accent);}
+.sec-badge.mdf{background:var(--blue-light);color:var(--blue);}
+.sec-arrow{font-size:12px;color:var(--text-muted);transition:transform .2s;}
+.sec-arrow.open{transform:rotate(180deg);}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:#F1F3F6;}
+th{padding:8px 10px;text-align:left;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid var(--border);white-space:nowrap;}
+td{padding:7px 10px;border-bottom:1px solid var(--divider);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr.item-row:hover td{background:#FAFBFC;}
+
+th.th-luver,td.td-luver{background:var(--luver-bg);border-left:2px solid var(--luver-border);}
+th.th-luver:first-of-type,td.td-luver:first-of-type{border-left:2px solid var(--luver-border);}
+
+/* ── ARTCODE ── */
+.art-code{font-weight:800;font-size:13px;font-family:'Courier New',monospace;color:var(--text);letter-spacing:.3px;}
+.art-input{font-weight:800;font-size:13px;font-family:'Courier New',monospace;background:transparent;border:1.5px solid transparent;border-radius:var(--r-sm);padding:3px 6px;color:var(--text);width:100%;transition:all .13s;}
+.art-input:hover{border-color:var(--border);background:var(--bg);}
+.art-input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(26,107,60,.1);}
+
+/* ── QTY CELL ── */
+.qty-cell{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;}
+.qty-num{font-size:17px;font-weight:900;color:var(--text);min-width:36px;text-align:center;}
+.qty-num.low{color:var(--orange);}
+.qty-num.zero{color:var(--red);}
+.btn-grp{display:flex;gap:2px;}
+.bq{padding:3px 7px;font-size:11px;font-weight:700;border-radius:3px;cursor:pointer;border:1.5px solid;transition:all .1s;line-height:1;font-family:inherit;}
+.bq-m{background:var(--red-light);color:var(--red);border-color:#F5B7B1;}
+.bq-m:hover{background:#FADBD8;}
+.bq-p{background:var(--accent-light);color:var(--accent);border-color:#A9D5BB;}
+.bq-p:hover{background:#D0EAD9;}
+.manual-btn{padding:3px 8px;font-size:11px;font-weight:700;border-radius:3px;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text-mid);font-family:inherit;transition:all .1s;}
+.manual-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── DEFECT ── */
+.defect-cell{display:flex;align-items:center;gap:4px;}
+.defect-num{font-size:13px;font-weight:700;color:var(--red);min-width:20px;}
+.defect-label{font-size:10px;color:var(--red);font-weight:700;}
+.defect-input{width:46px;text-align:center;font-size:12px;font-weight:700;color:var(--red);background:var(--red-light);border:1.5px solid #F5B7B1;border-radius:var(--r-sm);padding:3px 4px;font-family:inherit;}
+.defect-input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 2px rgba(192,57,43,.12);}
+
+/* ── ADD ROW ── */
+.add-row-wrap{padding:8px 14px;border-top:1px dashed var(--border);background:#FCFCFD;}
+.btn-add{background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;padding:3px 0;display:flex;align-items:center;gap:5px;}
+.btn-add:hover{color:var(--accent-hover);}
+.btn-del{background:none;border:none;cursor:pointer;color:var(--border-strong);font-size:14px;padding:2px 4px;border-radius:3px;transition:all .13s;line-height:1;}
+.btn-del:hover{color:var(--red);background:var(--red-light);}
+
+/* ── MANUAL MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,25,35,.45);z-index:500;align-items:center;justify-content:center;}
+.overlay.show{display:flex;}
+.modal{background:#fff;border-radius:var(--r);box-shadow:0 8px 32px rgba(15,25,35,.18);padding:24px;min-width:300px;max-width:360px;width:90%;}
+.modal h3{font-size:15px;font-weight:800;margin-bottom:4px;}
+.modal .sub{font-size:12px;color:var(--text-muted);margin-bottom:16px;}
+.modal-row{display:flex;gap:8px;margin-bottom:10px;}
+.modal input[type=number]{flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:16px;font-weight:700;font-family:inherit;color:var(--text);}
+.modal input[type=number]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,107,60,.1);}
+.modal-actions{display:flex;gap:8px;margin-top:14px;}
+.modal-actions .btn{flex:1;justify-content:center;}
+
+/* ── HISTORY ── */
+.hist-toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.hist-filter{padding:6px 11px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:12px;font-family:inherit;background:#fff;color:var(--text);}
+.hist-filter:focus{outline:none;border-color:var(--accent);}
+.day-group{margin-bottom:12px;}
+.day-label{font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;padding:6px 0 4px;border-bottom:1px solid var(--divider);margin-bottom:4px;}
+.log-row{display:flex;align-items:baseline;gap:8px;padding:5px 8px;border-radius:var(--r-sm);font-size:12px;}
+.log-row:hover{background:var(--bg);}
+.log-time{color:var(--text-muted);font-size:11px;min-width:42px;font-family:'Courier New',monospace;}
+.log-art{font-weight:800;font-family:'Courier New',monospace;min-width:70px;color:var(--text);}
+.log-type{font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;white-space:nowrap;}
+.log-type.panel{background:var(--accent-light);color:var(--accent);}
+.log-type.luver{background:var(--blue-light);color:var(--blue);}
+.log-type.defect{background:var(--red-light);color:var(--red);}
+.log-delta{font-weight:800;min-width:44px;text-align:right;}
+.log-delta.neg{color:var(--red);}
+.log-delta.pos{color:var(--accent);}
+.log-arrow{color:var(--text-muted);}
+.log-vals{color:var(--text-mid);}
+.hist-empty{text-align:center;color:var(--text-muted);padding:40px;font-size:13px;}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:9px 16px;border-radius:var(--r);font-size:12px;font-weight:600;opacity:0;transform:translateY(6px);transition:all .2s;pointer-events:none;z-index:999;}
+#toast.show{opacity:1;transform:translateY(0);}
+
+/* ── REF (справочник) ── */
+.ref-grid{display:flex;flex-wrap:wrap;gap:8px;padding:14px;}
+.ref-tag{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:5px 12px;font-size:12px;font-weight:600;color:var(--text-mid);display:flex;align-items:center;gap:6px;}
+.ref-tag .btn-del{font-size:12px;}
+.ref-add-wrap{padding:0 14px 12px;display:flex;gap:8px;}
+.ref-add-wrap input{padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:12px;font-family:inherit;flex:1;}
+.ref-add-wrap input:focus{outline:none;border-color:var(--accent);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">📦 Склад</div>
+  <button class="nav-tab active" onclick="showPage('stock')">Остатки</button>
+  <button class="nav-tab" onclick="showPage('history')">История</button>
+  <button class="nav-tab" onclick="showPage('ref')">Справочник</button>
+  <div class="nav-right">
+    <button class="btn btn-outline" onclick="importData()">⬆ Импорт</button>
+    <button class="btn btn-outline" onclick="exportData()">⬇ Экспорт</button>
+    <button class="btn btn-primary" onclick="saveAll()">💾 Сохранить</button>
+  </div>
+</nav>
+
+<!-- STOCK PAGE -->
+<div class="page active" id="page-stock">
+  <div class="stats-bar" id="statsBar"></div>
+  <div id="sectionsWrap"></div>
+  <button class="btn btn-outline" onclick="addSection(false)" style="margin-right:8px">+ Категория панелей</button>
+  <button class="btn btn-outline" onclick="addSection(true)">+ МДФ категория</button>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="page" id="page-history">
+  <div class="hist-toolbar">
+    <input class="hist-filter" id="histSearch" placeholder="Фильтр по артикулу…" oninput="renderHistory()">
+    <select class="hist-filter" id="histType" onchange="renderHistory()">
+      <option value="">Все типы</option>
+      <option value="panel">Панели</option>
+      <option value="luver">Луверы</option>
+      <option value="defect">Брак</option>
+    </select>
+    <button class="btn btn-outline" onclick="clearHistory()" style="margin-left:auto">🗑 Очистить историю</button>
+  </div>
+  <div id="histWrap"></div>
+</div>
+
+<!-- REF PAGE -->
+<div class="page" id="page-ref">
+  <div class="section" style="margin-bottom:14px">
+    <div class="section-head" style="cursor:default">
+      <span class="sec-title">Комплектующие и цвета (справочник)</span>
+    </div>
+    <div class="ref-grid" id="refGrid"></div>
+    <div class="ref-add-wrap">
+      <input type="text" id="refInput" placeholder="Добавить позицию…" onkeydown="if(event.key==='Enter')addRef()">
+      <button class="btn btn-primary" onclick="addRef()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANUAL INPUT MODAL -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Ввод количества</h3>
+    <div class="sub" id="modalSub"></div>
+    <div class="modal-row">
+      <input type="number" id="modalInput" placeholder="напр. −56 или +12" autofocus
+        onkeydown="if(event.key==='Enter')modalConfirm()">
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">Минус = вычесть, плюс = добавить</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="modalConfirm()">Применить</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="fileInput" accept=".json" style="display:none" onchange="handleImport(event)">
+
+<script>
+// ════════════════════════════════════════════════════
+// DATA SCHEMA
+// sections: [{id, name, isMdf, open, items:[{id,art,panelQty,panelDefect,hasLuver,luverQty,luverDefect}]}]
+// logs: [{ts, art, type:'panel'|'luver'|'defect', delta, before, after}]
+// refs: [string]
+// ════════════════════════════════════════════════════
+
+let data = { sections:[], logs:[], refs:[] };
+
+const DEMO_ARTS = ['5004','7189','YB-012','8287','4010','5007 мтх','5005 кон','7099','707','010','711','701','668','7010','7020','708'];
+
+function uid(){ return Math.random().toString(36).slice(2,8); }
+
+function initDefault(){
+  const sec = { id:uid(), name:'Бамбуковые панели', isMdf:false, open:true, items:[] };
+  DEMO_ARTS.forEach(a => sec.items.push({id:uid(),art:a,panelQty:0,panelDefect:0,hasLuver:true,luverQty:0,luverDefect:0}));
+  const mdf = { id:uid(), name:'МДФ панели', isMdf:true, open:true, items:[
+    {id:uid(),art:'МДФ Белый 2.9×1.0',panelQty:0,panelDefect:0,hasLuver:false,luverQty:0,luverDefect:0},
+    {id:uid(),art:'МДФ Серый 2.9×1.0',panelQty:0,panelDefect:0,hasLuver:false,luverQty:0,luverDefect:0},
+  ]};
+  data.sections = [sec, mdf];
+  data.logs = [];
+  data.refs = ['Соединение','Заглушка','Уголок','Клей монтажный 300мл','Жидкие гвозди 400мл'];
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem('wh2');
+    if(raw){ data = JSON.parse(raw); } else { initDefault(); }
+  } catch(e){ initDefault(); }
+}
+
+function saveAll(){
+  localStorage.setItem('wh2', JSON.stringify(data));
+  toast('Сохранено ✓');
+}
+
+let autoSaveT;
+function autoSave(){ clearTimeout(autoSaveT); autoSaveT = setTimeout(saveAll,1500); }
+
+function exportData(){
+  const b = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = `склад_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Файл скачан');
+}
+function importData(){ document.getElementById('fileInput').click(); }
+function handleImport(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const p = JSON.parse(ev.target.result);
+      if(!p.sections) throw 0;
+      data = p; render(); saveAll(); toast('Импортировано ✓');
+    } catch { toast('Ошибка формата'); }
+  };
+  r.readAsText(f); e.target.value='';
+}
+
+// ── PAGES ──────────────────────────────────────────
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id==='history') renderHistory();
+  if(id==='ref') renderRef();
+}
+
+// ── RENDER ALL ─────────────────────────────────────
+function render(){
+  renderStats();
+  renderSections();
+}
+
+function renderStats(){
+  let totalPanel=0, totalLuver=0;
+  data.sections.forEach(s=>{
+    if(s.isMdf) return;
+    s.items.forEach(i=>{ totalPanel+=i.panelQty; totalLuver+=i.luverQty; });
+  });
+  document.getElementById('statsBar').innerHTML=`
+    <div class="stat accent">
+      <div class="stat-label">Панели (всего)</div>
+      <div class="stat-value">${totalPanel}</div>
+      <div class="stat-sub">без МДФ</div>
+    </div>
+    <div class="stat blue">
+      <div class="stat-label">Луверы (всего)</div>
+      <div class="stat-value">${totalLuver}</div>
+      <div class="stat-sub">реек 2.9×0.15м</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Артикулов</div>
+      <div class="stat-value">${data.sections.reduce((s,c)=>s+c.items.length,0)}</div>
+      <div class="stat-sub">позиций на складе</div>
+    </div>
+  `;
+}
+
+function renderSections(){
+  const wrap = document.getElementById('sectionsWrap');
+  wrap.innerHTML='';
+  data.sections.forEach(s => wrap.appendChild(buildSection(s)));
+}
+
+function buildSection(sec){
+  const div = document.createElement('div');
+  div.className='section'; div.id='sec_'+sec.id;
+
+  const luverInSec = sec.items.some(i=>i.hasLuver);
+  const totalP = sec.items.reduce((s,i)=>s+i.panelQty,0);
+  const totalL = sec.items.reduce((s,i)=>s+i.luverQty,0);
+  const badge = sec.isMdf
+    ? `<span class="sec-badge mdf">${sec.items.length} поз.</span>`
+    : `<span class="sec-badge">${sec.items.length} поз. · П:${totalP} Л:${totalL}</span>`;
+
+  div.innerHTML=`
+    <div class="section-head" onclick="toggleSec('${sec.id}')">
+      <span class="sec-arrow ${sec.open?'open':''}" id="sarr_${sec.id}">▼</span>
+      <input class="art-input" style="max-width:240px;font-family:inherit;font-size:13px" value="${esc(sec.name)}"
+        onclick="event.stopPropagation()" onchange="sec_rename('${sec.id}',this.value)">
+      ${badge}
+      ${sec.isMdf?'<span style="font-size:10px;color:var(--blue);font-weight:700;padding:2px 8px;background:var(--blue-light);border-radius:10px">МДФ · не в общем счёте</span>':''}
+      <button class="btn btn-ghost" style="font-size:11px;margin-left:auto" onclick="event.stopPropagation();deleteSec('${sec.id}')">✕ раздел</button>
+    </div>
+    <div id="secBody_${sec.id}" style="display:${sec.open?'block':'none'}">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:130px">Артикул</th>
+            <th style="width:160px">Панели</th>
+            <th style="width:70px">Б панели</th>
+            <th class="th-luver" style="width:160px">Луверы</th>
+            <th class="th-luver" style="width:60px">Б лув.</th>
+            <th style="width:36px"></th>
+          </tr></thead>
+          <tbody id="stbody_${sec.id}"></tbody>
+        </table>
+      </div>
+      <div class="add-row-wrap">
+        <button class="btn-add" onclick="addItem('${sec.id}')">＋ Добавить артикул</button>
+      </div>
+    </div>
+  `;
+
+  const tbody = div.querySelector(`#stbody_${sec.id}`);
+  sec.items.forEach(item => tbody.appendChild(buildRow(sec.id, item)));
+  return div;
+}
+
+function buildRow(secId, item){
+  const tr = document.createElement('tr');
+  tr.className='item-row'; tr.id='row_'+item.id;
+  tr.innerHTML=`
+    <td><input class="art-input" value="${esc(item.art)}" onchange="item_set('${secId}','${item.id}','art',this.value)"></td>
+    <td>${qtyCell(secId,item,'panel')}</td>
+    <td>${defectCell(secId,item,'panel')}</td>
+    <td class="td-luver">${qtyCell(secId,item,'luver')}</td>
+    <td class="td-luver">${defectCell(secId,item,'luver')}</td>
+    <td><button class="btn-del" onclick="deleteItem('${secId}','${item.id}')">✕</button></td>
+  `;
+  return tr;
+}
+
+function qtyCell(secId, item, type){
+  const val = type==='panel' ? item.panelQty : item.luverQty;
+  const cls = val===0?'zero':val<=5?'low':'';
+  return `<div class="qty-cell" id="qtyc_${item.id}_${type}">
+    <span class="qty-num ${cls}" id="qnum_${item.id}_${type}">${val}</span>
+    <div class="btn-grp">
+      <button class="bq bq-m" onclick="adj('${secId}','${item.id}','${type}',-10)">−10</button>
+      <button class="bq bq-m" onclick="adj('${secId}','${item.id}','${type}',-5)">−5</button>
+      <button class="bq bq-m" onclick="adj('${secId}','${item.id}','${type}',-1)">−1</button>
+    </div>
+    <div class="btn-grp">
+      <button class="bq bq-p" onclick="adj('${secId}','${item.id}','${type}',1)">+1</button>
+      <button class="bq bq-p" onclick="adj('${secId}','${item.id}','${type}',5)">+5</button>
+      <button class="bq bq-p" onclick="adj('${secId}','${item.id}','${type}',10)">+10</button>
+    </div>
+    <button class="manual-btn" onclick="openModal('${secId}','${item.id}','${type}')">✎</button>
+  </div>`;
+}
+
+function defectCell(secId, item, type){
+  const val = type==='panel' ? item.panelDefect : item.luverDefect;
+  const field = type==='panel' ? 'panelDefect' : 'luverDefect';
+  return `<div class="defect-cell">
+    <input class="defect-input" type="number" min="0" value="${val}"
+      id="def_${item.id}_${type}"
+      onchange="defectChange('${secId}','${item.id}','${type}',+this.value)">
+    <span class="defect-label">б</span>
+  </div>`;
+}
+
+// ── DEBOUNCE LOG BUFFER ─────────────────────────────
+// buffer: { key → {delta, before, ts, timer} }
+const logBuf = {};
+
+function adj(secId, itemId, type, delta){
+  const item = findItem(secId, itemId);
+  const field = type==='panel' ? 'panelQty' : 'luverQty';
+  const before = item[field];
+  item[field] = Math.max(0, before + delta);
+  const actual = item[field] - before; // real delta after clamp
+  updateQtyDisplay(item, type);
+  refreshSecBadge(secId);
+  renderStats();
+  bufferLog(item.art, type, actual, before, item[field]);
+  autoSave();
+}
+
+function bufferLog(art, type, delta, before, after){
+  const key = art+'|'+type;
+  if(logBuf[key]){
+    clearTimeout(logBuf[key].timer);
+    logBuf[key].delta += delta;
+    logBuf[key].after = after;
+  } else {
+    logBuf[key] = { delta, before, after, art, type };
+  }
+  logBuf[key].timer = setTimeout(()=>{
+    const b = logBuf[key];
+    if(b.delta !== 0){
+      data.logs.unshift({ ts: Date.now(), art: b.art, type: b.type, delta: b.delta, before: b.before, after: b.after });
+      if(data.logs.length > 2000) data.logs = data.logs.slice(0,2000);
+    }
+    delete logBuf[key];
+  }, 2000);
+}
+
+function defectChange(secId, itemId, type, val){
+  const item = findItem(secId, itemId);
+  const field = type==='panel' ? 'panelDefect' : 'luverDefect';
+  const before = item[field];
+  item[field] = Math.max(0, val||0);
+  const delta = item[field] - before;
+  if(delta !== 0){
+    data.logs.unshift({ ts:Date.now(), art:item.art, type:'defect', delta, before, after:item[field] });
+  }
+  renderStats();
+  autoSave();
+}
+
+function updateQtyDisplay(item, type){
+  const val = type==='panel' ? item.panelQty : item.luverQty;
+  const el = document.getElementById('qnum_'+item.id+'_'+type);
+  if(!el) return;
+  el.textContent = val;
+  el.className = 'qty-num ' + (val===0?'zero':val<=5?'low':'');
+}
+
+// ── MANUAL MODAL ────────────────────────────────────
+let modalCtx = null;
+function openModal(secId, itemId, type){
+  const item = findItem(secId, itemId);
+  modalCtx = {secId, itemId, type};
+  document.getElementById('modalTitle').textContent = item.art + (type==='luver'?' · Луверы':' · Панели');
+  document.getElementById('modalSub').textContent = 'Текущий остаток: ' + (type==='panel'?item.panelQty:item.luverQty);
+  document.getElementById('modalInput').value='';
+  document.getElementById('modalOverlay').classList.add('show');
+  setTimeout(()=>document.getElementById('modalInput').focus(),80);
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('show'); modalCtx=null; }
+function modalConfirm(){
+  if(!modalCtx) return;
+  const raw = document.getElementById('modalInput').value.trim();
+  const delta = parseInt(raw, 10);
+  if(isNaN(delta)||delta===0){ toast('Введите число (напр. −56 или +12)'); return; }
+  adj(modalCtx.secId, modalCtx.itemId, modalCtx.type, delta);
+  closeModal();
+}
+document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeModal(); });
+
+// ── SECTION ACTIONS ─────────────────────────────────
+function toggleSec(id){
+  const s = findSec(id); s.open=!s.open;
+  document.getElementById('secBody_'+id).style.display = s.open?'block':'none';
+  const a = document.getElementById('sarr_'+id);
+  a.classList.toggle('open', s.open);
+}
+function sec_rename(id, val){ findSec(id).name=val; autoSave(); }
+function deleteSec(id){
+  if(!confirm('Удалить раздел целиком?')) return;
+  data.sections = data.sections.filter(s=>s.id!==id);
+  render(); autoSave();
+}
+function addSection(isMdf){
+  data.sections.push({id:uid(),name:isMdf?'МДФ панели':'Новый раздел',isMdf,open:true,items:[]});
+  render(); autoSave();
+}
+function addItem(secId){
+  findSec(secId).items.push({id:uid(),art:'',panelQty:0,panelDefect:0,hasLuver:true,luverQty:0,luverDefect:0});
+  render(); autoSave();
+}
+function deleteItem(secId, itemId){
+  const s = findSec(secId); s.items = s.items.filter(i=>i.id!==itemId);
+  render(); autoSave();
+}
+function item_set(secId, itemId, field, val){
+  findItem(secId,itemId)[field]=val; autoSave();
+}
+function refreshSecBadge(secId){
+  const s = findSec(secId);
+  const el = document.querySelector(`#sec_${secId} .sec-badge`);
+  if(!el) return;
+  const totalP = s.items.reduce((a,i)=>a+i.panelQty,0);
+  const totalL = s.items.reduce((a,i)=>a+i.luverQty,0);
+  el.textContent = s.isMdf ? `${s.items.length} поз.` : `${s.items.length} поз. · П:${totalP} Л:${totalL}`;
+}
+
+// ── HISTORY ─────────────────────────────────────────
+function renderHistory(){
+  const search = (document.getElementById('histSearch').value||'').toLowerCase();
+  const typeF = document.getElementById('histType').value;
+  const wrap = document.getElementById('histWrap');
+
+  let logs = data.logs.filter(l=>{
+    if(search && !l.art.toLowerCase().includes(search)) return false;
+    if(typeF && l.type!==typeF) return false;
+    return true;
+  });
+
+  if(!logs.length){ wrap.innerHTML='<div class="hist-empty">Нет записей</div>'; return; }
+
+  // group by day
+  const groups = {};
+  logs.forEach(l=>{
+    const d = new Date(l.ts);
+    const key = d.toLocaleDateString('ru-RU',{day:'2-digit',month:'long',year:'numeric'});
+    if(!groups[key]) groups[key]=[];
+    groups[key].push(l);
+  });
+
+  let html='';
+  for(const [day, entries] of Object.entries(groups)){
+    html+=`<div class="day-group"><div class="day-label">${day}</div>`;
+    entries.forEach(l=>{
+      const t = new Date(l.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      const sign = l.delta>0?'+':'';
+      const cls = l.delta<0?'neg':'pos';
+      const typeLabel = l.type==='panel'?'панель':l.type==='luver'?'лувер':'брак';
+      html+=`<div class="log-row">
+        <span class="log-time">${t}</span>
+        <span class="log-art">${esc(l.art)}</span>
+        <span class="log-type ${l.type}">${typeLabel}</span>
+        <span class="log-delta ${cls}">${sign}${l.delta}</span>
+        <span class="log-arrow">→</span>
+        <span class="log-vals">${l.before} → ${l.after}</span>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  wrap.innerHTML=html;
+}
+
+function clearHistory(){
+  if(!confirm('Очистить всю историю изменений?')) return;
+  data.logs=[]; saveAll(); renderHistory(); toast('История очищена');
+}
+
+// ── REF ─────────────────────────────────────────────
+function renderRef(){
+  const grid = document.getElementById('refGrid');
+  grid.innerHTML = data.refs.map((r,i)=>`
+    <div class="ref-tag">${esc(r)}<button class="btn-del" onclick="deleteRef(${i})">✕</button></div>
+  `).join('');
+}
+function addRef(){
+  const inp = document.getElementById('refInput');
+  const val = inp.value.trim(); if(!val) return;
+  data.refs.push(val); inp.value='';
+  renderRef(); autoSave();
+}
+function deleteRef(i){ data.refs.splice(i,1); renderRef(); autoSave(); }
+
+// ── HELPERS ─────────────────────────────────────────
+function findSec(id){ return data.sections.find(s=>s.id===id); }
+function findItem(secId, itemId){ return findSec(secId).items.find(i=>i.id===itemId); }
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
+
+// ── INIT ────────────────────────────────────────────
+load();
+render();
+</script>
+</body>
+</html>
